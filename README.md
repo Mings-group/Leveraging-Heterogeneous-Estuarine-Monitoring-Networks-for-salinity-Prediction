@@ -140,13 +140,28 @@ Users reusing the original observations should acknowledge and cite the appropri
 
 ## Data Availability
 
-The repository contains the data and preprocessing materials used to develop the salinity forecasting models, subject to the availability and redistribution conditions of the original data providers.
+The data and model source codes are openly available at    The original observational data were obtained from the US Geological Survey, National Oceanic and Atmospheric Administration(NOAA) Tides & Current and NOAA NERRS.
 
-The datasets are organized by estuarine system and monitoring station. Preprocessing workflows are provided to prepare the environmental observations for daily model development.
+Discharge and Salinity data was obtained from:
 
-The modeling workflow uses station-specific datasets to construct training, validation, and testing subsets. Data scaling is performed using statistics calculated from the training data to avoid information leakage between the different data splits.
+https://waterdata.usgs.gov/monitoring-location/USGS-01474500
 
-Users should consult the original data providers for the most recent observations and applicable data-use requirements.
+https://waterdata.usgs.gov/monitoring-location/USGS-01463500
+
+https://waterdata.usgs.gov/monitoring-location/USGS-01484085
+
+https://waterdata.usgs.gov/monitoring-location/USGS-01482800
+
+https://waterdata.usgs.gov/monitoring-location/USGS-01467200
+
+https://waterdata.usgs.gov/monitoring-location/USGS-01477050
+
+https://waterdata.usgs.gov/monitoring-location/USGS-01474703
+
+
+
+
+Users should acknowledge and cite these institutions when reusing these datasets.
 
 
 
