@@ -12,10 +12,10 @@ from pathlib import Path
 # CONFIGURATION
 # ============================================================
 
-DATA_DIR = Path(".")
+DATA_DIR = Path("../data/nerrs_data")
 
 # Separate output directory: original results remain untouched
-OUTPUT_DIR = Path("nerrs_processed_vector_wind_hourly")
+OUTPUT_DIR = Path("../data/nerrs_processed_vector_wind_hourly")
 
 DIAGNOSTIC_DIR = OUTPUT_DIR / "wind_diagnostics"
 

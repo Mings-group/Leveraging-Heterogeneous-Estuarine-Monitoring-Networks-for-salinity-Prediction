@@ -268,7 +268,7 @@ for variant in variants:
     # ========================================================
 
     data = np.load(
-        f"salinity_lstm_data_updated_wind_direction_"
+        f"../preprocessing_scripts/salinity_lstm_data_updated_wind_direction_"
         f"penns_landing_"
         f"updated_splits_2007_2024_"
         f"{variant}.npz"
@@ -310,7 +310,7 @@ for variant in variants:
     # ========================================================
 
     scaler_data = np.load(
-        f"scaler_params_updated_wind_direction_{variant}_"
+        f"preprocessing_scripts/scaler_params_updated_wind_direction_{variant}_"
         f"penns_landing_"
         f"updated_splits_2007_2024_"
         f"LB_30_FC_14.npz"

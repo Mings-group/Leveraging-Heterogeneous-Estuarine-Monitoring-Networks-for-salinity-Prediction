@@ -17,6 +17,7 @@ import gc
 SEED = 42
 
 VARIANTS = [
+    #"univariate"
     #"bivariate",
     "multivariate"
 ]
@@ -27,21 +28,16 @@ HORIZON = 14
 N_TRIALS = 100
 MAX_EPOCHS = 50
 
+EARLY_STOPPING_PATIENCE = 10
 
-# ============================================================
-# HYPERPARAMETER SEARCH SPACE
-# ============================================================
+# Hyperparameter search ranges
+#
+# These are NOT candidate lists.
+# They define continuous/integer regions in which Optuna
+# is allowed to search.
 
-# Hidden size is selected from these predefined candidate values.
-HIDDEN_SIZE_CHOICES = [
-    16,
-    32,
-    64,
-    96,
-    128,
-    192,
-    256
-]
+HIDDEN_SIZE_MIN = 16
+HIDDEN_SIZE_MAX = 256
 
 NUM_LAYERS_MIN = 1
 NUM_LAYERS_MAX = 4
@@ -55,25 +51,8 @@ LR_MAX = 1e-2
 WEIGHT_DECAY_MIN = 1e-8
 WEIGHT_DECAY_MAX = 1e-2
 
-# Batch size is selected from these predefined candidate values.
-BATCH_SIZE_CHOICES = [
-    16,
-    32,
-    64,
-    128,
-    256
-]
-
-
-# ============================================================
-# DEVICE
-# ============================================================
-
-DEVICE = torch.device(
-    "cuda" if torch.cuda.is_available() else "cpu"
-)
-
-print(f"Using device: {DEVICE}")
+BATCH_SIZE_MIN = 16
+BATCH_SIZE_MAX = 256
 
 
 # ============================================================
@@ -93,6 +72,17 @@ def set_seed(seed):
     torch.use_deterministic_algorithms(True)
 
     torch.backends.cudnn.benchmark = False
+
+
+# ============================================================
+# DEVICE
+# ============================================================
+
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available() else "cpu"
+)
+
+print(f"Using device: {DEVICE}")
 
 
 # ============================================================
@@ -145,7 +135,7 @@ for variant in VARIANTS:
 
     print("\n")
     print("=" * 80)
-    print(f"AUTO-TUNING POOLED MULTISITE MODEL: {variant}")
+    print(f"AUTO-TUNING: {variant}")
     print("=" * 80)
 
     set_seed(SEED)
@@ -156,9 +146,8 @@ for variant in VARIANTS:
     # ========================================================
 
     base_dir = (
-        f"auto_tuning_results_no_early_stoppage_"
-        f"{variant}_LB_30_FC_14_"
-        f"multisite_one_hot_with_murderkill_updated_wind_direction"
+        f"auto_tuning_results_no_early_stoppage_{variant}_"
+        f"LB_30_FC_14_penns_landing_updated_wind_direction_2007_2024"
     )
 
     lc_dir = os.path.join(
@@ -178,19 +167,11 @@ for variant in VARIANTS:
 
 
     # ========================================================
-    # LOAD POOLED MULTISITE DATA
+    # LOAD DATA
     # ========================================================
 
-    data_file = (
-        f"multisite_salinity_dataset_one_hot_with_murder_kill_river_updated_wind_direction_"
-        f"{variant}.npz"
-    )
-
-    print("\nLoading data:")
-    print(data_file)
-
     data = np.load(
-        data_file
+        f"../preprocessing_scripts/salinity_lstm_data_updated_wind_direction_penns_landing_updated_splits_2007_2024_{variant}.npz"
     )
 
     X_train = torch.tensor(
@@ -215,63 +196,17 @@ for variant in VARIANTS:
 
 
     # ========================================================
-    # PRINT DATA INFORMATION
-    # ========================================================
-
-    print("\nPooled multisite dataset:")
-    print("----------------------------------------")
-
-    print(
-        f"X_train shape: {X_train.shape}"
-    )
-
-    print(
-        f"y_train shape: {y_train.shape}"
-    )
-
-    print(
-        f"X_val shape:   {X_val.shape}"
-    )
-
-    print(
-        f"y_val shape:   {y_val.shape}"
-    )
-
-    print(
-        f"Input features: {X_train.shape[2]}"
-    )
-
-    print(
-        f"Forecast horizon: {y_train.shape[1]}"
-    )
-
-
-    # ========================================================
     # LOAD SCALER
     # ========================================================
 
-    scaler_file = (
-        f"multisite_scalers_one_hot_with_murder_kill_river_updated_wind_direction_"
-        f"{variant}_LB_{LOOKBACK}_FC_{HORIZON}.npz"
-    )
-
-    print("\nLoading scaler:")
-    print(scaler_file)
-
     scaler_data = np.load(
-        scaler_file
+        f"../preprocessing_scripts/scaler_params_updated_wind_direction_{variant}_"
+        f"penns_landing_updated_splits_2007_2024_"
+        f"LB_30_FC_14.npz"
     )
 
     y_mean = scaler_data["y_mean"]
     y_std = scaler_data["y_std"]
-
-    print(
-        f"y_mean = {y_mean}"
-    )
-
-    print(
-        f"y_std = {y_std}"
-    )
 
 
     # ========================================================
@@ -301,9 +236,7 @@ for variant in VARIANTS:
 
         trial_seed = SEED + trial.number
 
-        set_seed(
-            trial_seed
-        )
+        set_seed(trial_seed)
 
 
         # ----------------------------------------------------
@@ -312,33 +245,38 @@ for variant in VARIANTS:
 
         hidden_size = trial.suggest_categorical(
             "hidden_size",
-            HIDDEN_SIZE_CHOICES
+            [16, 32, 64, 96, 128, 192, 256]
         )
 
-        num_layers = trial.suggest_int(
+        # Number of LSTM layers
+        n_layer = trial.suggest_int(
             "num_layers",
             NUM_LAYERS_MIN,
             NUM_LAYERS_MAX
         )
 
+        # Continuous dropout
         dropout = trial.suggest_float(
             "dropout",
             DROPOUT_MIN,
             DROPOUT_MAX
         )
 
-        learning_rate = trial.suggest_float(
+        # Learning rate searched on logarithmic scale
+        lr = trial.suggest_float(
             "learning_rate",
             LR_MIN,
             LR_MAX,
             log=True
         )
 
+        # Batch size as a continuous integer range
         batch_size = trial.suggest_categorical(
             "batch_size",
-            BATCH_SIZE_CHOICES
+            [16, 32, 64, 128, 256]
         )
 
+        # Weight decay searched logarithmically
         weight_decay = trial.suggest_float(
             "weight_decay",
             WEIGHT_DECAY_MIN,
@@ -353,9 +291,7 @@ for variant in VARIANTS:
 
         print("\n")
         print("-" * 80)
-        print(
-            f"Trial {trial.number + 1}/{N_TRIALS}"
-        )
+        print(f"Trial {trial.number + 1}/{N_TRIALS}")
         print("-" * 80)
 
         print(
@@ -363,7 +299,7 @@ for variant in VARIANTS:
         )
 
         print(
-            f"num_layers    = {num_layers}"
+            f"num_layers    = {n_layer}"
         )
 
         print(
@@ -371,7 +307,7 @@ for variant in VARIANTS:
         )
 
         print(
-            f"learning_rate = {learning_rate:.8f}"
+            f"learning_rate = {lr:.6f}"
         )
 
         print(
@@ -415,7 +351,7 @@ for variant in VARIANTS:
             input_size=X_train.shape[2],
             hidden_size=hidden_size,
             horizon=y_train.shape[1],
-            num_layers=num_layers,
+            num_layers=n_layer,
             dropout=dropout
         ).to(DEVICE)
 
@@ -433,7 +369,7 @@ for variant in VARIANTS:
 
         optimizer = torch.optim.Adam(
             model.parameters(),
-            lr=learning_rate,
+            lr=lr,
             weight_decay=weight_decay
         )
 
@@ -447,6 +383,9 @@ for variant in VARIANTS:
 
         best_val_loss = float("inf")
         best_epoch = 0
+        epochs_without_improvement = 0
+
+        best_model_state = None
 
 
         # ====================================================
@@ -465,19 +404,12 @@ for variant in VARIANTS:
 
             for X_batch, y_batch in train_loader:
 
-                X_batch = X_batch.to(
-                    DEVICE
-                )
-
-                y_batch = y_batch.to(
-                    DEVICE
-                )
+                X_batch = X_batch.to(DEVICE)
+                y_batch = y_batch.to(DEVICE)
 
                 optimizer.zero_grad()
 
-                preds = model(
-                    X_batch
-                )
+                preds = model(X_batch)
 
                 loss = criterion(
                     preds,
@@ -491,9 +423,7 @@ for variant in VARIANTS:
                 train_loss += loss.item()
 
 
-            train_loss /= len(
-                train_loader
-            )
+            train_loss /= len(train_loader)
 
             train_losses.append(
                 train_loss
@@ -512,17 +442,10 @@ for variant in VARIANTS:
 
                 for X_batch, y_batch in val_loader:
 
-                    X_batch = X_batch.to(
-                        DEVICE
-                    )
+                    X_batch = X_batch.to(DEVICE)
+                    y_batch = y_batch.to(DEVICE)
 
-                    y_batch = y_batch.to(
-                        DEVICE
-                    )
-
-                    preds = model(
-                        X_batch
-                    )
+                    preds = model(X_batch)
 
                     loss = criterion(
                         preds,
@@ -532,24 +455,11 @@ for variant in VARIANTS:
                     val_loss += loss.item()
 
 
-            val_loss /= len(
-                val_loader
-            )
+            val_loss /= len(val_loader)
 
             val_losses.append(
                 val_loss
             )
-
-
-            # ------------------------------------------------
-            # TRACK BEST VALIDATION LOSS
-            # ------------------------------------------------
-
-            if val_loss < best_val_loss:
-
-                best_val_loss = val_loss
-
-                best_epoch = epoch + 1
 
 
             # ------------------------------------------------
@@ -564,6 +474,28 @@ for variant in VARIANTS:
 
 
             # ------------------------------------------------
+            # SAVE BEST MODEL
+            # ------------------------------------------------
+
+            if val_loss < best_val_loss:
+
+                best_val_loss = val_loss
+
+                best_epoch = epoch + 1
+
+                epochs_without_improvement = 0
+
+                best_model_state = {
+                    k: v.detach().cpu().clone()
+                    for k, v in model.state_dict().items()
+                }
+
+            else:
+
+                epochs_without_improvement += 1
+
+
+            # ------------------------------------------------
             # REPORT TO OPTUNA
             # ------------------------------------------------
 
@@ -574,7 +506,7 @@ for variant in VARIANTS:
 
 
             # ------------------------------------------------
-            # OPTUNA HYPERBAND PRUNING
+            # OPTUNA PRUNING
             # ------------------------------------------------
 
             if trial.should_prune():
@@ -584,13 +516,8 @@ for variant in VARIANTS:
                     f"epoch {epoch + 1}"
                 )
 
-                # --------------------------------------------
-                # SAVE LEARNING CURVE BEFORE PRUNING
-                # --------------------------------------------
-
-                plt.figure(
-                    figsize=(8, 5)
-                )
+                # Save learning curve before pruning
+                plt.figure(figsize=(8, 5))
 
                 plt.plot(
                     train_losses,
@@ -602,25 +529,15 @@ for variant in VARIANTS:
                     label="Validation"
                 )
 
-                plt.xlabel(
-                    "Epoch"
-                )
-
-                plt.ylabel(
-                    "MSE Loss"
-                )
+                plt.xlabel("Epoch")
+                plt.ylabel("MSE Loss")
 
                 plt.title(
-                    f"{variant} | "
-                    f"Trial {trial.number} | "
-                    f"PRUNED"
+                    f"{variant} | Trial {trial.number} | PRUNED"
                 )
 
                 plt.legend()
-
-                plt.grid(
-                    True
-                )
+                plt.grid(True)
 
                 plt.tight_layout()
 
@@ -636,28 +553,31 @@ for variant in VARIANTS:
 
                 plt.close()
 
-                # --------------------------------------------
-                # CLEAN UP BEFORE PRUNING
-                # --------------------------------------------
-
-                del model
-                del optimizer
-
-                gc.collect()
-
-                if torch.cuda.is_available():
-                    torch.cuda.empty_cache()
-
                 raise optuna.TrialPruned()
+
+
+            # ------------------------------------------------
+            # MANUAL EARLY STOPPING
+            # ------------------------------------------------
+
+            """  if (
+                epochs_without_improvement
+                >= EARLY_STOPPING_PATIENCE
+            ):
+
+                print(
+                    f"Early stopping at epoch "
+                    f"{epoch + 1}"
+                )
+
+                break """
 
 
         # ====================================================
         # SAVE LEARNING CURVE
         # ====================================================
 
-        plt.figure(
-            figsize=(8, 5)
-        )
+        plt.figure(figsize=(8, 5))
 
         plt.plot(
             train_losses,
@@ -669,29 +589,20 @@ for variant in VARIANTS:
             label="Validation"
         )
 
-        plt.xlabel(
-            "Epoch"
-        )
-
-        plt.ylabel(
-            "MSE Loss"
-        )
+        plt.xlabel("Epoch")
+        plt.ylabel("MSE Loss")
 
         plt.title(
-            f"{variant} | "
-            f"Trial {trial.number} | "
+            f"{variant} | Trial {trial.number} | "
             f"h={hidden_size} | "
-            f"layers={num_layers} | "
+            f"layers={n_layer} | "
             f"do={dropout:.3f} | "
-            f"lr={learning_rate:.5f} | "
+            f"lr={lr:.5f} | "
             f"bs={batch_size}"
         )
 
         plt.legend()
-
-        plt.grid(
-            True
-        )
+        plt.grid(True)
 
         plt.tight_layout()
 
@@ -699,9 +610,9 @@ for variant in VARIANTS:
             lc_dir,
             f"trial_{trial.number:03d}_"
             f"h{hidden_size}_"
-            f"l{num_layers}_"
+            f"l{n_layer}_"
             f"d{dropout:.3f}_"
-            f"lr{learning_rate:.6f}_"
+            f"lr{lr:.6f}_"
             f"bs{batch_size}.png"
         )
 
@@ -730,11 +641,6 @@ for variant in VARIANTS:
         trial.set_user_attr(
             "final_train_loss",
             train_losses[-1]
-        )
-
-        trial.set_user_attr(
-            "final_val_loss",
-            val_losses[-1]
         )
 
         trial.set_user_attr(
@@ -772,19 +678,19 @@ for variant in VARIANTS:
         multivariate=True
     )
 
+
     pruner = optuna.pruners.HyperbandPruner(
         min_resource=5,
         max_resource=MAX_EPOCHS,
         reduction_factor=3
     )
 
+
     study = optuna.create_study(
         direction="minimize",
         sampler=sampler,
         pruner=pruner,
-        study_name=(
-            f"salinity_multisite_{variant}"
-        )
+        study_name=f"salinity_{variant}"
     )
 
 
@@ -794,9 +700,7 @@ for variant in VARIANTS:
 
     print("\n")
     print("=" * 80)
-    print(
-        f"STARTING OPTUNA FOR POOLED MULTISITE {variant}"
-    )
+    print(f"STARTING OPTUNA FOR {variant}")
     print("=" * 80)
 
     print(
@@ -808,16 +712,13 @@ for variant in VARIANTS:
     )
 
     print(
-        "Manual early stopping: DISABLED"
-    )
-
-    print(
         "Sampler: Multivariate TPE"
     )
 
     print(
         "Pruner: Hyperband"
     )
+
 
     study.optimize(
         objective,
@@ -839,6 +740,7 @@ for variant in VARIANTS:
         drop=True
     )
 
+
     results_path = os.path.join(
         base_dir,
         "auto_tuning_results.csv"
@@ -858,6 +760,7 @@ for variant in VARIANTS:
 
     best_params = best_trial.params
 
+
     best_results = {
         "variant": variant,
         "trial": best_trial.number,
@@ -866,24 +769,14 @@ for variant in VARIANTS:
             "best_epoch",
             np.nan
         ),
-        "actual_epochs": best_trial.user_attrs.get(
-            "actual_epochs",
-            np.nan
-        ),
-        "final_train_loss": best_trial.user_attrs.get(
-            "final_train_loss",
-            np.nan
-        ),
-        "final_val_loss": best_trial.user_attrs.get(
-            "final_val_loss",
-            np.nan
-        ),
         **best_params
     }
+
 
     best_df = pd.DataFrame(
         [best_results]
     )
+
 
     best_path = os.path.join(
         base_dir,
@@ -903,9 +796,9 @@ for variant in VARIANTS:
     completed_trials = [
         trial
         for trial in study.trials
-        if trial.state
-        == optuna.trial.TrialState.COMPLETE
+        if trial.state == optuna.trial.TrialState.COMPLETE
     ]
+
 
     if len(completed_trials) > 0:
 
@@ -914,6 +807,7 @@ for variant in VARIANTS:
             key=lambda x: x.value
         )[:10]
 
+
         top10 = []
 
         for trial in top_trials:
@@ -921,24 +815,16 @@ for variant in VARIANTS:
             row = {
                 "trial": trial.number,
                 "val_loss": trial.value,
-                "best_epoch": trial.user_attrs.get(
-                    "best_epoch",
-                    np.nan
-                ),
-                "actual_epochs": trial.user_attrs.get(
-                    "actual_epochs",
-                    np.nan
-                ),
                 **trial.params
             }
 
-            top10.append(
-                row
-            )
+            top10.append(row)
+
 
         top10_df = pd.DataFrame(
             top10
         )
+
 
         top10_path = os.path.join(
             base_dir,
@@ -957,38 +843,17 @@ for variant in VARIANTS:
 
     print("\n")
     print("=" * 80)
-    print(
-        f"AUTO-TUNING COMPLETE: {variant}"
-    )
+    print(f"AUTO-TUNING COMPLETE: {variant}")
     print("=" * 80)
 
     print("\nBEST TRIAL:")
-
     print(
-        f"Trial number: "
-        f"{best_trial.number}"
+        f"Trial number: {best_trial.number}"
     )
 
     print(
-        f"Best validation MSE: "
-        f"{best_trial.value:.8f}"
+        f"Validation MSE: {best_trial.value:.8f}"
     )
-
-    print(
-        f"Best epoch within trial: "
-        f"{best_trial.user_attrs.get('best_epoch', 'N/A')}"
-    )
-
-    print(
-        f"Actual epochs trained: "
-        f"{best_trial.user_attrs.get('actual_epochs', 'N/A')}"
-    )
-
-    print(
-        f"Final epoch validation MSE: "
-        f"{best_trial.user_attrs.get('final_val_loss', 'N/A')}"
-    )
-
 
     print("\nBEST HYPERPARAMETERS:")
 
@@ -1011,7 +876,6 @@ for variant in VARIANTS:
 
 
     print("\nResults saved to:")
-
     print(
         base_dir
     )
@@ -1019,5 +883,5 @@ for variant in VARIANTS:
 
 print("\n")
 print("=" * 80)
-print("ALL POOLED MULTISITE AUTO-TUNING RUNS COMPLETE")
+print("ALL AUTO-TUNING RUNS COMPLETE")
 print("=" * 80)
