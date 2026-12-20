@@ -11,11 +11,11 @@ import os
 LOOKBACK = 30
 HORIZON = 14
 
-TARGET_FILE = "usgs_salinity_corrected/penns_landing_daily.csv"
-MET_FILE = "../NERRS_data/nerrs_processed_vector_wind_hourly/nerrs_2001_2024_daily_vector_wind.csv"
-TIDE_FILE = "tidal_data/Lewes_8557380_daily_from_hourly.csv"
-RIVER1_FILE = "discharge_data/discharge_validation_outputs/converted_csv/01463500_generated_cms.csv"
-RIVER2_FILE = "discharge_data/discharge_validation_outputs/converted_csv/01474500_generated_cms.csv"
+TARGET_FILE = "../data/usgs_salinity_corrected/penns_landing_daily.csv"
+MET_FILE = "../data/nerrs_processed_vector_wind_hourly/nerrs_2001_2024_daily_vector_wind.csv"
+TIDE_FILE = "../data/Lewes_8557380_daily_from_hourly.csv"
+RIVER1_FILE = "../data/01463500_generated_cms.csv"
+RIVER2_FILE = "../data/01474500_generated_cms.csv"
 
 OUTPUT_FILE_BASE = "salinity_lstm_data_updated_wind_direction_penns_landing_updated_splits_2007_2024"
 SCALER_FILE_BASE = "scaler_params_updated_wind_direction"

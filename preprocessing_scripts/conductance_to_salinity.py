@@ -12,7 +12,7 @@ import numpy as np
 START_DATE = "2007-01-01"
 END_DATE   = "2025-12-31"
 
-OUTPUT_DIR = "usgs_salinity_corrected"
+OUTPUT_DIR = "../data/usgs_salinity_corrected"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 SUMMARY_DIR = os.path.join(OUTPUT_DIR, "data_summaries")

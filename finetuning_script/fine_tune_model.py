@@ -47,7 +47,7 @@ SOURCE_SITE = "reedy_island"
 TARGET_SITE = "fort_mifflin"
 
 SOURCE_DIR = (
-    f"auto_tuner_results_no_early_stoppage_{VARIANT}_"
+    f"../evaluation_scripts/auto_tuner_results_no_early_stoppage_{VARIANT}_"
     f"LB_30_FC_14_{SOURCE_SITE}_"
     f"updated_wind_direction_salinity_2007_2024"
 )
@@ -60,18 +60,18 @@ SOURCE_MODEL_PATH = os.path.join(
 
 # fort_mifflin prepared data.
 TARGET_DATA_PATH = (
-    f"salinity_lstm_data_updated_wind_direction_{TARGET_SITE}_"
+    f"../preprocessing_scripts_salinity_lstm_data_updated_wind_direction_{TARGET_SITE}_"
     f"updated_splits_2007_2024_{VARIANT}.npz"
 )
 
 SOURCE_SCALER_PATH = (
-    f"scaler_params_updated_wind_direction_{VARIANT}_{SOURCE_SITE}_"
+    f"../preprocessing_scripts/scaler_params_updated_wind_direction_{VARIANT}_{SOURCE_SITE}_"
     f"updated_splits_2007_2024_"
     f"LB_{LOOKBACK}_FC_{HORIZON}.npz"
 )
 
 TARGET_SCALER_PATH = (
-    f"scaler_params_updated_wind_direction_{VARIANT}_{TARGET_SITE}_"
+    f"../preprocessing_scripts/scaler_params_updated_wind_direction_{VARIANT}_{TARGET_SITE}_"
     f"updated_splits_2007_2024_"
     f"LB_{LOOKBACK}_FC_{HORIZON}.npz"
 )

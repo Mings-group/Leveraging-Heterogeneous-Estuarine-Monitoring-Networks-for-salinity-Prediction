@@ -69,19 +69,19 @@ SITE_SPLITS = {
 }
 
 TARGET_FILES = {
-    "penns_landing": "usgs_salinity_corrected/penns_landing_daily.csv",
-    "chester": "usgs_salinity_corrected/chester_daily.csv",
-    "reedy_island": "usgs_salinity_corrected/reedy_island_daily.csv",
-    "murder_kill_river": "usgs_salinity_corrected/murder_kill_river_daily.csv",
-    "schulykill_river": "usgs_salinity_corrected/schulykill_river_daily.csv",
-    "pennypack": "usgs_salinity_corrected/pennypack_daily.csv",
-    "fort_mifflin": "usgs_salinity_corrected/fort_mifflin_daily.csv"
+    "penns_landing": "../data/usgs_salinity_corrected/penns_landing_daily.csv",
+    "chester": "../data/usgs_salinity_corrected/chester_daily.csv",
+    "reedy_island": "../data/usgs_salinity_corrected/reedy_island_daily.csv",
+    "murder_kill_river": "../data/usgs_salinity_corrected/murder_kill_river_daily.csv",
+    "schulykill_river": "../data/usgs_salinity_corrected/schulykill_river_daily.csv",
+    "pennypack": "../data/usgs_salinity_corrected/pennypack_daily.csv",
+    "fort_mifflin": "../data/usgs_salinity_corrected/fort_mifflin_daily.csv"
 }
 
-MET_FILE = "..//NERRS_data/nerrs_processed_vector_wind_hourly/nerrs_2001_2024_daily_vector_wind.csv"
-TIDE_FILE = "tidal_data/Lewes_8557380_daily_from_hourly.csv"
-RIVER1_FILE = "discharge_data/discharge_validation_outputs/converted_csv/01463500_generated_cms.csv"
-RIVER2_FILE = "discharge_data/discharge_validation_outputs/converted_csv/01474500_generated_cms.csv"
+MET_FILE = "../data/nerrs_processed_vector_wind_hourly/nerrs_2001_2024_daily_vector_wind.csv"
+TIDE_FILE = "../data/Lewes_8557380_daily_from_hourly.csv"
+RIVER1_FILE = "../data/01463500_generated_cms.csv"
+RIVER2_FILE = "../data/01474500_generated_cms.csv"
 
 OUTPUT_FILE_BASE = "multisite_salinity_dataset_per_site_split_no_site_id_with_murder_kill_updated_wind_direction"
 SCALER_FILE_BASE = "multisite_scalers_per_site_split_no_site_id_with_murder_kill_updated_wind_direction"

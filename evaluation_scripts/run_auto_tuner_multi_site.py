@@ -181,7 +181,7 @@ for variant in variants:
     # ========================================================
 
     auto_dir = (
-        f"auto_tuning_results_no_early_stoppage_"
+        f"auto_tuning_results_"
         f"{variant}_LB_30_FC_14_"
         f"multisite_one_hot_with_murderkill_updated_wind_direction"
     )
@@ -284,7 +284,7 @@ for variant in variants:
     # ========================================================
 
     base_dir = (
-        f"final_model_no_early_stoppage_"
+        f"final_model_"
         f"{variant}_LB_30_FC_14_"
         f"multisite_one_hot_with_murder_kill_river_updated_wind_direction"
     )
@@ -403,7 +403,7 @@ for variant in variants:
     # ========================================================
 
     data_file = (
-        f"multisite_salinity_dataset_one_hot_with_murder_kill_river_updated_wind_direction_"
+        f"../preprocessing_scripts/multisite_salinity_dataset_one_hot_with_murder_kill_river_updated_wind_direction_"
         f"{variant}.npz"
     )
 
@@ -558,7 +558,7 @@ for variant in variants:
     # ========================================================
 
     scaler_file = (
-        f"multisite_scalers_one_hot_with_murder_kill_river_updated_wind_direction_"
+        f"../preprocessing_scripts/multisite_scalers_one_hot_with_murder_kill_river_updated_wind_direction_"
         f"{variant}_LB_30_FC_14.npz"
     )
 

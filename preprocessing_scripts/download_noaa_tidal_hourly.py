@@ -216,7 +216,7 @@ if __name__ == "__main__":
     STATION_ID = "8557380"
     START_DATE = "2000-01-01"
     END_DATE = "2025-12-31"
-    OUT_PREFIX = "Lewes_8557380"
+    OUT_PREFIX = "../data/Lewes_8557380"
 
     print("\nDownloading observed...")
     wl_obs = download_noaa_water_levels(STATION_ID, START_DATE, END_DATE, "water_level")
