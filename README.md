@@ -32,31 +32,42 @@ estuarine-salinity-transfer-learning/
 │   ├── preprocess_multisite.py
 │   └── preprocess_multisite_one_hot_encoding.py
 │
-├── local_training/ # Independent station-specific LSTM models
-│   ├── auto_tuner.py
-│   └── run_auto_tuner.py
+├── evaluation_scripts/ # Independent station-specific LSTM models
+│   ├── run_auto_tuner_multisite.py
+│   └── run_auto_tuner_model_variants.py
 │
 ├── transfer_learning/ # Source-to-target transfer learning experiments
-│   ├── train_source_model.py
 │   ├── fine_tune_model.py
-│   └── evaluate_transfer.py
 │
-├── pooled_training/ # Pooled models across multiple monitoring stations
-│   ├── auto_tuner_pooled_model.py
-│   ├── pooled_model_with_site_id.py
-│   └── evaluation.py
+├── tuner_scripts/ # Pooled models across multiple monitoring stations
+│   ├── auto_tuner.py
+│   ├── auto_tuner_multisite.py
+│   
 │
 │
 ├── evaluation_and_visualization/ # Model comparisons and publication figures
-│   ├── calculate_metrics.py
-│   ├── compare_model_performance.py
-│   └── plot_results.py
+│   ├── create_fig2.py
+│   ├── create_fig4.py
+│   └── create_subplot_transfer_model.py
 │
 ├── data/ # Raw and processed environmental datasets
 │   ├── delaware_bay/
 │   └── hudson_river/
 │
 ├── requirements.txt
+|
+├── preprocess_hudson/ # Data preparation and feature engineering
+│   ├── hudson_usgs_salinity/
+│   ├── preprocess_uni_bi_multi.py
+│   ├── query_salinity_data.py
+│   └── download_tidal_covariates.py
+|
+├── finetuning_hudson/ # Data preparation and feature engineering
+│   ├── fine_tune_model.py
+│
+├── tuner_scripts_hudson/ # Data preparation and feature engineering
+│   ├── auto_tuner.py
+│
 │
 └── README.md
 ```
@@ -80,6 +91,7 @@ The Delaware Bay analysis incorporates observations from the following monitorin
 * Schuylkill River
 * Pennypack
 * Fort Mifflin
+
 
 The environmental variables used in the multivariate modeling framework include:
 
@@ -120,27 +132,19 @@ The original datasets used in this research were obtained from the following org
 
 USGS observations were used for salinity and river discharge data where applicable.
 
-Website: 
-
-**National Estuarine Research Reserve System (NERRS)**
 
 Meteorological observations were obtained from NERRS monitoring stations.
 
-Website: 
 
-**National Oceanic and Atmospheric Administration (NOAA)**
 
 Tidal and water-level observations were obtained from NOAA tide-gauge records.
 
-Website: 
-
-Users reusing the original observations should acknowledge and cite the appropriate data providers and monitoring programs.
 
 ---
 
 ## Data Availability
 
-The data and model source codes are openly available at    The original observational data were obtained from the US Geological Survey, National Oceanic and Atmospheric Administration(NOAA) Tides & Current and NOAA NERRS.
+The data and model source codes are openly available at The original observational data were obtained from the US Geological Survey, National Oceanic and Atmospheric Administration(NOAA) Tides & Current and NOAA NERRS.
 
 Discharge and Salinity data was obtained from:
 
@@ -275,7 +279,7 @@ The evaluation scripts generate performance summaries and figures used to compar
 
 Transfer-learning degradation is calculated as:
 
-
+((Finetuned RMSE) - (Local model RMSE))/ (Local RMSE)    * 100
 
 Negative values indicate that transfer learning improves performance relative to the local model, whereas positive values indicate a degradation in performance.
 
@@ -311,10 +315,4 @@ The authors acknowledge the organizations and monitoring programs that provided 
 
 ---
 
-
----
-
-## Contact
-
-For questions regarding the research, code, or datasets, please contact:
 
