@@ -4,7 +4,7 @@
 
 This repository contains the code, datasets, and supporting materials used in the study:
 
-**Leveraging Heterogeneous Estuarine Monitoring Networks for Salinity Prediction: Potential and Limitations for Transfer Learning**
+**Leveraging Heterogeneous Estuarine Monitoring Networks for Salinity Prediction: Potential and Limits for Transfer Learning**
 
 The objective of this work is to investigate the potential and limitations of deep learning models for predicting salinity across estuarine monitoring networks. The study evaluates whether information learned from one monitoring station can be transferred to another station, and whether combining observations from multiple stations can improve forecasting performance.
 
