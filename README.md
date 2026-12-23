@@ -1,4 +1,4 @@
-# Leveraging Heterogeneous Estuarine Monitoring Networks for Salinity Prediction: Potential and Limitations for Transfer Learning
+# Leveraging Heterogeneous Estuarine Monitoring Networks for Salinity Prediction: Potential and Limits for Transfer Learning
 
 ## Overview
 
